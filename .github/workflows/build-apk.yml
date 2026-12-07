@@ -50,6 +50,21 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Ensure google-services.json exists
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ ! -f app/google-services.json ]; then
+            if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+              printf '%s' "$GOOGLE_SERVICES_JSON" \
+                | sed 's/"número_do_projeto"/"project_number"/g; s/"cliente"/"client"/g; s/"serviços"/"services"/g' \
+                > app/google-services.json
+            else
+              echo "::error::O arquivo app/google-services.json não foi enviado para o GitHub. Adicione-o em app/google-services.json ou no secret GOOGLE_SERVICES_JSON."
+              exit 1
+            fi
+          fi
+
       - name: Build Debug APK
         run: ./gradlew :app:assembleDebug --no-daemon
 
