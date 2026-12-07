@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-viralcut-db63c8fc-0899-4a73-977e-ca73990a605f</string>
+    <string name="recaptcha_site_key" translatable="false">6Ld_1kEuAAAAADb7yMpi4ooXdxCx1pmR-iY4Owmw</string>
+</resources>

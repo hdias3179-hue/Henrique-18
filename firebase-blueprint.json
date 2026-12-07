@@ -1,0 +1,227 @@
+{
+  "entities": {
+    "VideoProject": {
+      "title": "VideoProject",
+      "description": "Projeto de vídeo importado e analisado no ViralCut AI",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID do usuário autenticado via Google"
+        },
+        "title": {
+          "type": "string",
+          "description": "Nome do projeto"
+        },
+        "sourceUri": {
+          "type": "string",
+          "description": "URI local do vídeo importado"
+        },
+        "sourceFileName": {
+          "type": "string",
+          "description": "Nome do arquivo original"
+        },
+        "durationMs": {
+          "type": "integer",
+          "description": "Duração total do vídeo em milissegundos"
+        },
+        "width": {
+          "type": "integer",
+          "description": "Largura do vídeo em pixels"
+        },
+        "height": {
+          "type": "integer",
+          "description": "Altura do vídeo em pixels"
+        },
+        "aiProvider": {
+          "type": "string",
+          "description": "Provedor de IA usado na análise"
+        },
+        "aiModel": {
+          "type": "string",
+          "description": "Modelo de IA usado"
+        },
+        "language": {
+          "type": "string",
+          "description": "Idioma principal das legendas"
+        },
+        "targetDurationSec": {
+          "type": "integer",
+          "description": "Duração alvo dos cortes em segundos"
+        },
+        "analysisSummary": {
+          "type": "string",
+          "description": "Resumo da análise inteligente"
+        },
+        "exportedCount": {
+          "type": "integer",
+          "description": "Quantidade de cortes exportados"
+        },
+        "lastExportPath": {
+          "type": "string",
+          "description": "Caminho do último arquivo exportado"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na criação"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na atualização"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "sourceUri",
+        "sourceFileName",
+        "durationMs",
+        "width",
+        "height",
+        "aiProvider",
+        "aiModel",
+        "language",
+        "targetDurationSec",
+        "analysisSummary",
+        "exportedCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ViralCut": {
+      "title": "ViralCut",
+      "description": "Corte curto viral detectado pela IA com configurações de edição e legendas",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID do usuário proprietário"
+        },
+        "projectId": {
+          "type": "string",
+          "description": "ID do projeto pai"
+        },
+        "title": {
+          "type": "string",
+          "description": "Título chamativo do corte"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["VIRAL", "ENGRAÇADO", "FALA_CHAVE", "CURIOSIDADE", "EMOCIONANTE"],
+          "description": "Categoria do momento"
+        },
+        "viralScore": {
+          "type": "integer",
+          "description": "Pontuação de potencial viral (0 a 100)"
+        },
+        "hookReason": {
+          "type": "string",
+          "description": "Justificativa da IA para o potencial viral"
+        },
+        "startMs": {
+          "type": "integer",
+          "description": "Início do corte em milissegundos"
+        },
+        "endMs": {
+          "type": "integer",
+          "description": "Fim do corte em milissegundos"
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["NINE_SIXTEEN", "SIXTEEN_NINE", "ONE_ONE"],
+          "description": "Proporção do vídeo"
+        },
+        "cropOffsetX": {
+          "type": "number",
+          "description": "Deslocamento horizontal do enquadramento"
+        },
+        "cropOffsetY": {
+          "type": "number",
+          "description": "Deslocamento vertical do enquadramento"
+        },
+        "zoomScale": {
+          "type": "number",
+          "description": "Escala de zoom do enquadramento"
+        },
+        "captionsEnabled": {
+          "type": "boolean",
+          "description": "Indica se as legendas estão ativas"
+        },
+        "captionFont": {
+          "type": "string",
+          "description": "Fonte das legendas"
+        },
+        "captionColorHex": {
+          "type": "string",
+          "description": "Cor principal das legendas"
+        },
+        "highlightColorHex": {
+          "type": "string",
+          "description": "Cor de destaque para palavras importantes"
+        },
+        "captionSizeSp": {
+          "type": "integer",
+          "description": "Tamanho da fonte das legendas"
+        },
+        "captionPosition": {
+          "type": "string",
+          "enum": ["BOTTOM", "CENTER", "TOP"],
+          "description": "Posição vertical das legendas"
+        },
+        "captions": {
+          "type": "array",
+          "description": "Segmentos sincronizados de legenda"
+        },
+        "lastExportUri": {
+          "type": "string",
+          "description": "URI do último MP4 exportado"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na criação"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na atualização"
+        }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "title",
+        "category",
+        "viralScore",
+        "hookReason",
+        "startMs",
+        "endMs",
+        "aspectRatio",
+        "cropOffsetX",
+        "cropOffsetY",
+        "zoomScale",
+        "captionsEnabled",
+        "captionFont",
+        "captionColorHex",
+        "highlightColorHex",
+        "captionSizeSp",
+        "captionPosition",
+        "captions",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/VideoProject" },
+      "description": "Projetos de vídeo pertencentes ao usuário autenticado"
+    },
+    "/users/{userId}/projects/{projectId}/cuts/{cutId}": {
+      "schema": { "$ref": "#/entities/ViralCut" },
+      "description": "Cortes virais e legendas gerados para um projeto"
+    }
+  }
+}

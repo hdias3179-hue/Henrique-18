@@ -1,0 +1,156 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Rede de segurança global: negar tudo por padrão
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isNumber(v) {
+      return v is int || v is float;
+    }
+
+    function isValidProject(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.sourceUri is string && data.sourceUri.size() <= 1000 &&
+             data.sourceFileName is string && data.sourceFileName.size() >= 1 && data.sourceFileName.size() <= 200 &&
+             data.durationMs is int && data.durationMs >= 0 &&
+             data.width is int && data.width >= 0 &&
+             data.height is int && data.height >= 0 &&
+             data.aiProvider is string && data.aiProvider.size() >= 1 && data.aiProvider.size() <= 50 &&
+             data.aiModel is string && data.aiModel.size() >= 1 && data.aiModel.size() <= 120 &&
+             data.language is string && data.language.size() >= 2 && data.language.size() <= 20 &&
+             data.targetDurationSec is int && data.targetDurationSec >= 5 && data.targetDurationSec <= 300 &&
+             data.analysisSummary is string && data.analysisSummary.size() <= 2500 &&
+             data.exportedCount is int && data.exportedCount >= 0 &&
+             (!('lastExportPath' in data) || (data.lastExportPath is string && data.lastExportPath.size() <= 1000));
+    }
+
+    function isValidCut(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.projectId is string && isValidId(data.projectId) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.category is string && data.category in ['VIRAL', 'ENGRAÇADO', 'FALA_CHAVE', 'CURIOSIDADE', 'EMOCIONANTE'] &&
+             data.viralScore is int && data.viralScore >= 0 && data.viralScore <= 100 &&
+             data.hookReason is string && data.hookReason.size() <= 800 &&
+             data.startMs is int && data.startMs >= 0 &&
+             data.endMs is int && data.endMs > data.startMs &&
+             data.aspectRatio is string && data.aspectRatio in ['NINE_SIXTEEN', 'SIXTEEN_NINE', 'ONE_ONE'] &&
+             isNumber(data.cropOffsetX) && data.cropOffsetX >= -1.0 && data.cropOffsetX <= 1.0 &&
+             isNumber(data.cropOffsetY) && data.cropOffsetY >= -1.0 && data.cropOffsetY <= 1.0 &&
+             isNumber(data.zoomScale) && data.zoomScale >= 1.0 && data.zoomScale <= 3.0 &&
+             data.captionsEnabled is bool &&
+             data.captionFont is string && data.captionFont in ['SPACE_GROTESK', 'MONTSERRAT', 'BEBAS_NEUE', 'OSWALD'] &&
+             data.captionColorHex is string && data.captionColorHex.size() >= 4 && data.captionColorHex.size() <= 20 &&
+             data.highlightColorHex is string && data.highlightColorHex.size() >= 4 && data.highlightColorHex.size() <= 20 &&
+             data.captionSizeSp is int && data.captionSizeSp >= 12 && data.captionSizeSp <= 56 &&
+             data.captionPosition is string && data.captionPosition in ['BOTTOM', 'CENTER', 'TOP'] &&
+             data.captions is list && data.captions.size() <= 150 &&
+             (data.captions.size() == 0 || data.captions[0] is map) &&
+             (!('lastExportUri' in data) || (data.lastExportUri is string && data.lastExportUri.size() <= 1000));
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(projectId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(projectId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'sourceUri', 'sourceFileName', 'durationMs',
+                         'width', 'height', 'aiProvider', 'aiModel', 'language',
+                         'targetDurationSec', 'analysisSummary', 'exportedCount',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'sourceUri', 'sourceFileName', 'durationMs',
+                         'width', 'height', 'aiProvider', 'aiModel', 'language',
+                         'targetDurationSec', 'analysisSummary', 'exportedCount',
+                         'lastExportPath', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidProject(incoming());
+
+      allow update: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(projectId) &&
+                       isValidProject(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'analysisSummary', 'exportedCount', 'lastExportPath',
+                         'aiProvider', 'aiModel', 'language', 'targetDurationSec', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(projectId);
+
+      match /cuts/{cutId} {
+        allow get: if isSignedIn() && request.auth.uid == userId && isValidId(projectId) && isValidId(cutId);
+        allow list: if isSignedIn() && request.auth.uid == userId && isValidId(projectId);
+
+        allow create: if isSignedIn() &&
+                         request.auth.uid == userId &&
+                         isValidId(projectId) &&
+                         isValidId(cutId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().projectId == projectId &&
+                         existsAfter(/databases/$(database)/documents/users/$(userId)/projects/$(projectId)) &&
+                         incoming().keys().hasAll([
+                           'userId', 'projectId', 'title', 'category', 'viralScore', 'hookReason',
+                           'startMs', 'endMs', 'aspectRatio', 'cropOffsetX', 'cropOffsetY', 'zoomScale',
+                           'captionsEnabled', 'captionFont', 'captionColorHex', 'highlightColorHex',
+                           'captionSizeSp', 'captionPosition', 'captions', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'projectId', 'title', 'category', 'viralScore', 'hookReason',
+                           'startMs', 'endMs', 'aspectRatio', 'cropOffsetX', 'cropOffsetY', 'zoomScale',
+                           'captionsEnabled', 'captionFont', 'captionColorHex', 'highlightColorHex',
+                           'captionSizeSp', 'captionPosition', 'captions', 'lastExportUri',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidCut(incoming());
+
+        allow update: if isSignedIn() &&
+                         request.auth.uid == userId &&
+                         isValidId(projectId) &&
+                         isValidId(cutId) &&
+                         isValidCut(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().projectId == existing().projectId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'startMs', 'endMs', 'aspectRatio', 'cropOffsetX', 'cropOffsetY',
+                           'zoomScale', 'captionsEnabled', 'captionFont', 'captionColorHex',
+                           'highlightColorHex', 'captionSizeSp', 'captionPosition', 'captions',
+                           'lastExportUri', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(projectId) && isValidId(cutId);
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Remix ViralCut AI",
+  "description": "Aplicativo inteligente de edição e cortes automáticos de vídeos com IA, legendas sincronizadas e exportação para redes sociais.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
